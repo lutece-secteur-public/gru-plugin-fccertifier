@@ -30,10 +30,12 @@
             </subsection>
             <subsection name="Configuration">
                 <p>
-                    Sont à configurer dans le fichier contexte :
+                    Les beans du plugin sont produits par CDI et configurés dans le fichier de propriétés
+                    <code>WEB-INF/conf/plugins/fccertifier.properties</code> (à surcharger dans <code>WEB-INF/conf/override/plugins/</code>) :
                     <ul>
-                        <li>Le paramétrage du module client FranceConnect (plugin-franceconnect)</li>
-                        <li>Le paramétrage du module client IdentityStore (library-identitystore)</li>
+                        <li>Le data client FranceConnect <code>user</code> (clés <code>fccertifier.dataclient.user.*</code>, serveur et client du module-oauth2-franceconnect)</li>
+                        <li>Le client IdentityStore (library-identitystore) et le service de qualité d'identité (library-identityquality)</li>
+                        <li>Les noms des beans utilisés par la certification (<code>fccertifier.certifier.*</code>) et du service geocodes (<code>fccertifier.geocodes.service</code>, produit par plugin-geocodesclient)</li>
                     </ul>
                 </p>
             </subsection>

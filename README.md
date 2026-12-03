@@ -19,10 +19,11 @@ Il propose à l'usager de se connecter à un fournisseur d'identité FranceConne
 
 ## Configuration
 
-Sont à configurer dans le fichier contexte :
+Les beans du plugin sont produits par CDI et configurés dans le fichier de propriétés `WEB-INF/conf/plugins/fccertifier.properties` (à surcharger dans `WEB-INF/conf/override/plugins/`) :
  
-* Le paramétrage du module client FranceConnect (plugin-franceconnect)
-* Le paramétrage du module client IdentityStore (library-identitystore)
+* Le data client FranceConnect `user` (clés `fccertifier.dataclient.user.*`, serveur et client du module-oauth2-franceconnect)
+* Le client IdentityStore (library-identitystore) et le service de qualité d'identité (library-identityquality)
+* Les noms des beans utilisés par la certification (`fccertifier.certifier.*`) et du service geocodes (`fccertifier.geocodes.service`, produit par plugin-geocodesclient)
 
 
 

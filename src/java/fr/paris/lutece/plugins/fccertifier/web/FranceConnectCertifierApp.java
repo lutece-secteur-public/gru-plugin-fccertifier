@@ -33,9 +33,11 @@
  */
 package fr.paris.lutece.plugins.fccertifier.web;
 
-import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -56,6 +58,7 @@ import fr.paris.lutece.portal.util.mvc.commons.annotations.Action;
 import fr.paris.lutece.portal.util.mvc.commons.annotations.View;
 import fr.paris.lutece.portal.util.mvc.xpage.MVCApplication;
 import fr.paris.lutece.portal.util.mvc.xpage.annotations.Controller;
+import fr.paris.lutece.portal.web.cdi.mvc.Models;
 import fr.paris.lutece.portal.web.l10n.LocaleService;
 import fr.paris.lutece.portal.web.xpages.XPage;
 import fr.paris.lutece.util.url.UrlItem;
@@ -63,7 +66,9 @@ import fr.paris.lutece.util.url.UrlItem;
 /**
  * FranceConnect Certifier App
  */
-@Controller( xpageName = "fccertifier", pageTitleI18nKey = "fccertifier.xpage.fccertifier.pageTitle", pagePathI18nKey = "fccertifier.xpage.fccertifier.pagePathLabel" )
+@RequestScoped
+@Named( "fccertifier.xpage.fccertifier" )
+@Controller( xpageName = "fccertifier", pageTitleI18nKey = "fccertifier.xpage.fccertifier.pageTitle", pagePathI18nKey = "fccertifier.xpage.fccertifier.pagePathLabel", securityTokenEnabled = true )
 public class FranceConnectCertifierApp extends MVCApplication
 {
     private static final long serialVersionUID = 1L;
@@ -101,16 +106,15 @@ public class FranceConnectCertifierApp extends MVCApplication
     
     private static final String DATACLIENT_USER = "user";
     private static final String URL_SUSPICIOUS_IDENTITY = "Portal.jsp?page=" + PROPERTY_SUSPICIOUS_REDIRECT_PAGE + "&view=" + PROPERTY_SUSPICIOUS_REDIRECT_VIEW;
-    private final CertifierService _certifierService;
 
-    /**
-     * Constructor for init
-     */
-    public FranceConnectCertifierApp( )
-    {
-        super( );
-        _certifierService = new CertifierService( );
-    }
+    @Inject
+    private transient CertifierService _certifierService;
+
+    @Inject
+    private transient Models _models;
+
+    @Inject
+    private transient AuthorizedUrlService _authorizedUrlService;
 
     /**
      * Gets the Home page
@@ -121,14 +125,14 @@ public class FranceConnectCertifierApp extends MVCApplication
      * @throws UserNotSignedException
      *             if user is not connected
      */
-    @View( value = VIEW_HOME, defaultView = true )
+    @View( value = VIEW_HOME, defaultView = true, securityTokenAction = ACTION_FETCH_FC_DATA )
     public XPage home( HttpServletRequest request ) throws UserNotSignedException
     {
         checkUserAuthentication( request );
 
         _certifierService.startValidation( request );
 
-        return getXPage( TEMPLATE_HOME, LocaleService.getDefault( ), getModel( ) );
+        return getXPage( TEMPLATE_HOME, LocaleService.getDefault( ), _models );
     }
 
     /**
@@ -158,19 +162,25 @@ public class FranceConnectCertifierApp extends MVCApplication
      * @throws UserNotSignedException
      *             if user not signed
      */
-    @View( VIEW_VALIDATE_FC_DATA )
+    @View( value = VIEW_VALIDATE_FC_DATA, securityTokenAction = ACTION_CERTIFY )
     public XPage validationFCData( HttpServletRequest request ) throws UserNotSignedException
     {
         LuteceUser user = checkUserAuthentication( request );
-        Map<String, Object> model = getModel( );
 
         UserInfo fcUserInfo = (UserInfo) request.getSession( ).getAttribute( UserDataClient.ATTRIBUTE_USERINFO );
+
+        if ( fcUserInfo == null )
+        {
+            // No FranceConnect data in session (view opened directly, session renewed): start again from home
+            return redirectView( request, VIEW_HOME );
+        }
+
         IdentityDto identity = CertifierService.getIdentity( user.getName( ) );
 
-        model.put( MARK_FC_INFOS, new FcIdentity( fcUserInfo ) );
-        model.put( MARK_IDENTITY, identity );
+        _models.put( MARK_FC_INFOS, new FcIdentity( fcUserInfo ) );
+        _models.put( MARK_IDENTITY, identity );
 
-        return getXPage( TEMPLATE_VALIDATE_DATA, LocaleService.getDefault( ), model );
+        return getXPage( TEMPLATE_VALIDATE_DATA, LocaleService.getDefault( ), _models );
 
     }
 
@@ -184,8 +194,14 @@ public class FranceConnectCertifierApp extends MVCApplication
     public XPage doCertify( HttpServletRequest request ) throws UserNotSignedException
     {
         LuteceUser user = checkUserAuthentication( request );
-        UserInfo fcUserInfo = (UserInfo) request.getSession( ).getAttribute( UserDataClient.ATTRIBUTE_USERINFO );  
-                
+        UserInfo fcUserInfo = (UserInfo) request.getSession( ).getAttribute( UserDataClient.ATTRIBUTE_USERINFO );
+
+        if ( fcUserInfo == null )
+        {
+            // No FranceConnect data in session (session renewed between validate and certify): start again from home
+            return redirectView( request, VIEW_HOME );
+        }
+
         //Recovery of the place of birth label for users born abroad.
         String strBirthPlace = request.getParameter( PARAMETER_BIRTHPLACE );
         FcIdentity fcIdentity = new FcIdentity( fcUserInfo );
@@ -209,10 +225,9 @@ public class FranceConnectCertifierApp extends MVCApplication
             //technical errors
             if( result.getValidationStatus( ) == ValidationStatut.TECHNICAL_ERROR )
             {
-                Map<String,Object> model = getModel( );
-                model.put( MARK_VALIDATION_RESULT, result );
+                _models.put( MARK_VALIDATION_RESULT, result );
                 
-                return getXPage( TEMPLATE_VALIDATION_ERROR, LocaleService.getDefault( ), model );
+                return getXPage( TEMPLATE_VALIDATION_ERROR, LocaleService.getDefault( ), _models );
             }
             addError( result.getValidationStatus( ).getMessageKey( ), LocaleService.getDefault( ) );
 
@@ -236,17 +251,16 @@ public class FranceConnectCertifierApp extends MVCApplication
     @View( VIEW_VALIDATION_OK )
     public XPage validationOK( HttpServletRequest request ) throws UserNotSignedException
     {
-        Map<String,Object> model = getModel( );
         checkUserAuthentication( request );
         // check back url
-        String strBackUrl = AuthorizedUrlService.getInstance( ).getServiceBackUrl( request );
+        String strBackUrl = _authorizedUrlService.getServiceBackUrl( request );
 
         if ( !StringUtils.isEmpty( strBackUrl ) )
         {
-            model.put( MARK_SERVICE_URL, strBackUrl );
+            _models.put( MARK_SERVICE_URL, strBackUrl );
         }
 
-        return getXPage( TEMPLATE_VALIDATION_OK, request.getLocale( ), model );
+        return getXPage( TEMPLATE_VALIDATION_OK, request.getLocale( ), _models );
     }
 
     /**
@@ -283,10 +297,9 @@ public class FranceConnectCertifierApp extends MVCApplication
     {
         checkUserAuthentication( request );
         
-        Map<String,Object> model = getModel( );
-        model.put( MARK_JSP_MYDASHBOARD, PROPERTY_JSP_MYDASHBOARD );
+        _models.put( MARK_JSP_MYDASHBOARD, PROPERTY_JSP_MYDASHBOARD );
         
-        return getXPage( TEMPLATE_RECERTIFICATE_OR_DELETE_CERTIFICATION, LocaleService.getDefault( ), model );
+        return getXPage( TEMPLATE_RECERTIFICATE_OR_DELETE_CERTIFICATION, LocaleService.getDefault( ), _models );
     }
 
 }

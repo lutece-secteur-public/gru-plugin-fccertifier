@@ -44,8 +44,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -72,7 +75,7 @@ import fr.paris.lutece.plugins.oauth2.modules.franceconnect.business.UserInfo;
 import fr.paris.lutece.portal.service.security.LuteceUser;
 import fr.paris.lutece.portal.service.security.SecurityService;
 import fr.paris.lutece.portal.service.security.UserNotSignedException;
-import fr.paris.lutece.portal.service.spring.SpringContextService;
+import fr.paris.lutece.portal.service.util.CdiHelper;
 import fr.paris.lutece.portal.service.util.AppException;
 import fr.paris.lutece.portal.service.util.AppLogService;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
@@ -80,13 +83,12 @@ import fr.paris.lutece.portal.service.util.AppPropertiesService;
 /**
  * FranceConnect Certifier Service
  */
+@ApplicationScoped
 public class CertifierService implements Serializable
 {
-    private static final String MESSAGE_CODE_VALIDATION_OK = "module.identitystore.fccertifier.message.validation.ok";
-    private static final String MESSAGE_CODE_VALIDATION_INVALID = "module.identitystore.fccertifier.message.validation.invalidCode";
-    private static final String MESSAGE_SESSION_EXPIRED = "module.identitystore.fccertifier.message.validation.sessionExpired";
-    private static final String MESSAGE_CODE_EXPIRED = "module.identitystore.fccertifier.message.validation.codeExpired";
-    private static final String MESSAGE_TOO_MANY_ATTEMPS = "module.identitystore.fccertifier.message.validation.tooManyAttempts";
+    private static final String MESSAGE_CODE_VALIDATION_OK = "fccertifier.validation_ok.message";
+    private static final String MESSAGE_SESSION_EXPIRED = "fccertifier.message.validation.sessionExpired";
+    private static final String MESSAGE_TOO_MANY_ATTEMPS = "fccertifier.message.validation.tooManyAttempts";
     private static final String MESSAGE_TECHNICAL_ERROR = "fccertifier.message.validation.technial_error";
     private static final String PROPERTY_EXPIRES_DELAY = "identitystore.fccertifier.expiresDelay";
     private static final String PROPERTY_MOCKED_EMAIL = "identitystore.fccertifier.mockedEmail";
@@ -97,11 +99,13 @@ public class CertifierService implements Serializable
     private static final String MOCKED_USER_CONNECTION_ID = AppPropertiesService.getProperty( PROPERTY_MOCKED_CONNECTION_ID, DEFAULT_CONNECTION_ID );
     private static final String MOCKED_USER_EMAIL = AppPropertiesService.getProperty( PROPERTY_MOCKED_EMAIL, DEFAULT_EMAIL );
     private static final int EXPIRES_DELAY = AppPropertiesService.getPropertyInt( PROPERTY_EXPIRES_DELAY, DEFAULT_EXPIRES_DELAY );
-    private static final String BEAN_IDENTITYSTORE_SERVICE = "fccertifier.identitystore.service";
+    private static final String BEAN_IDENTITYSTORE_SERVICE = AppPropertiesService.getProperty( "fccertifier.certifier.identityService",
+            FcCertifierBeansProducer.BEAN_IDENTITYSTORE_SERVICE );
     private static final String PROPERTY_IDENTITY_SERVICE_CLIENT_CODE = "fccertifier.identitystore.client.code";
     private static final String CERTIFIER_CODE = "fccertifier";
     private static final String CERTIFIER_CODE_DEFAULT = "DEC";
-    private static final String BEAN_IDENTITY_QUALITY_SERVICE = "fccertifier.identityQualityService";
+    private static final String BEAN_IDENTITY_QUALITY_SERVICE = AppPropertiesService.getProperty( "fccertifier.certifier.identityQualityService",
+            FcCertifierBeansProducer.BEAN_IDENTITY_QUALITY_SERVICE );
     private static final boolean PROPERTY_SUSPICIOUS_IDENTITY_ACTIVATION_INDICATEUR = AppPropertiesService.getPropertyBoolean( "mydashboard.identity.suspicious.activation_indicator", false );
     private static final String PROPERTY_SUSPICIOUS_LIST_RULE_NOT_STRIC = AppPropertiesService.getProperty( "mydashboard.identity.suspicious.identity.list_code_rule.not_strict",
             "RG_GEN_SuspectDoublon_09" );   
@@ -109,6 +113,9 @@ public class CertifierService implements Serializable
     private static final String SESSION_BIRTPLACE_LABEL = "birthplace_label";
     
     private static Map<String, ValidationInfos> _mapValidationInfos = new ConcurrentHashMap<String, ValidationInfos>( );
+
+    @Inject
+    private transient Instance<ICertifierListener> _listCertifierListeners;
     private static ObjectMapper _mapper;
     static
     {
@@ -191,7 +198,7 @@ public class CertifierService implements Serializable
      */
     public void certify( ValidationInfos infos )
     {
-        IdentityService identityService = SpringContextService.getBean( BEAN_IDENTITYSTORE_SERVICE );
+        IdentityService identityService = CdiHelper.getReference( IdentityService.class, BEAN_IDENTITYSTORE_SERVICE );
 
         IdentityDto identityStore  =getIdentity(infos.getUserConnectionId());
         
@@ -265,17 +272,16 @@ public class CertifierService implements Serializable
                 infos.setValidationResult( validationResult );
             }
             //get Certifier Listener
-            List<ICertifierListener> listCertifyListener=SpringContextService.getBeansOfType(ICertifierListener.class);
-            if(listCertifyListener!=null)
-            {
-                //Notify listener for new certify user
-                listCertifyListener.forEach(x->x.addCertifiedUser(infos));
-                
-            }
+            //Notify listener for new certify user
+            _listCertifierListeners.forEach( x -> x.addCertifiedUser( infos ) );
            }
         else
         {
             AppLogService.error( "error when upadating identity information for connetion Id {}, no Identity found", infos.getUserConnectionId( ) );
+            // Nothing was certified: never let the caller report a success
+            ValidationResult validationResult = new ValidationResult( );
+            validationResult.setValidationStatus( ValidationStatut.TECHNICAL_ERROR );
+            infos.setValidationResult( validationResult );
             
         }
         
@@ -289,7 +295,7 @@ public class CertifierService implements Serializable
      */
     public static IdentityDto getIdentity( String strConnectionId )
     {
-        IdentityService identityService = SpringContextService.getBean( BEAN_IDENTITYSTORE_SERVICE );
+        IdentityService identityService = CdiHelper.getReference( IdentityService.class, BEAN_IDENTITYSTORE_SERVICE );
 
         IdentitySearchResponse identitySearchResponse;
         RequestAuthor  requestAuthor = new RequestAuthor(  );
@@ -394,8 +400,7 @@ public class CertifierService implements Serializable
      */
     public enum ValidationStatut
     {
-        OK( MESSAGE_CODE_VALIDATION_OK ), INVALID_CODE( MESSAGE_CODE_VALIDATION_INVALID ), SESSION_EXPIRED( MESSAGE_SESSION_EXPIRED ), CODE_EXPIRED(
-                MESSAGE_CODE_EXPIRED ), TOO_MANY_ATTEMPS( MESSAGE_TOO_MANY_ATTEMPS ), TECHNICAL_ERROR ( MESSAGE_TECHNICAL_ERROR ) ;
+        OK( MESSAGE_CODE_VALIDATION_OK ), SESSION_EXPIRED( MESSAGE_SESSION_EXPIRED ), TOO_MANY_ATTEMPS( MESSAGE_TOO_MANY_ATTEMPS ), TECHNICAL_ERROR ( MESSAGE_TECHNICAL_ERROR ) ;
 
         private String _strMessageKey;
 
@@ -460,7 +465,7 @@ public class CertifierService implements Serializable
     {     
         if( PROPERTY_SUSPICIOUS_IDENTITY_ACTIVATION_INDICATEUR )
         {
-            IdentityQualityService identityQualityService = SpringContextService.getBean( BEAN_IDENTITY_QUALITY_SERVICE );
+            IdentityQualityService identityQualityService = CdiHelper.getReference( IdentityQualityService.class, BEAN_IDENTITY_QUALITY_SERVICE );
             
             RequestAuthor author = new RequestAuthor( );
             author.setName( CLIENT_CODE );
