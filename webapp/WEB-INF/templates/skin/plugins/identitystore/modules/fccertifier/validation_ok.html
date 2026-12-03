@@ -1,15 +1,12 @@
-<div class="row">
-    <div class="col-md-6 col-md-offset-3">
-        <div class="jumbotron">
-            <h1>#i18n{fccertifier.validation_ok.pageTitle}</h1>
-            <p style="text-align:center;width:100%;">
-                <br>
-                #i18n{fccertifier.validation_ok.message}
-                <br>
-                <img src="images/skin/plugins/fccertifier/franceconnect.png" class="img-responsive" style="margin:0 auto" />
-                <br>
-                <a class="btn btn-primary" href="jsp/site/Portal.jsp?page=mydashboardIdentity&view=viewIdentity">#i18n{fccertifier.validation_ok.buttonReturn}</a>
-            </p>
-        </div>
-    </div>
-</div>
+<@cTpl>
+<@cContainer>
+	<@cRow>
+		<@cCol cols='md-6' class='offset-md-3 text-center'>
+			<@cTitle level=2>#i18n{fccertifier.validation_ok.pageTitle}</@cTitle>
+			<@cText>#i18n{fccertifier.validation_ok.message}</@cText>
+			<@cImg src='images/skin/plugins/fccertifier/franceconnect.png' alt='FranceConnect' class='img-fluid mx-auto d-block mb-3' />
+			<@cBtn href='jsp/site/Portal.jsp?page=mydashboardIdentity&view=viewIdentity' label='#i18n{fccertifier.validation_ok.buttonReturn}' />
+		</@cCol>
+	</@cRow>
+</@cContainer>
+</@cTpl>

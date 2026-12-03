@@ -1,3 +1,7 @@
+-- liquibase formatted sql
+-- changeset fccertifier:init_db_fccertifier.sql
+-- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM fccertifier_insee_communes
 INSERT INTO fccertifier_insee_communes ( code_commune, nom_commune ) VALUES( "01030" , "BEAUREGARD" );
 INSERT INTO fccertifier_insee_communes ( code_commune, nom_commune ) VALUES( "01032" , "BELIGNEUX" );
 INSERT INTO fccertifier_insee_communes ( code_commune, nom_commune ) VALUES( "01022" , "ARTEMARE" );

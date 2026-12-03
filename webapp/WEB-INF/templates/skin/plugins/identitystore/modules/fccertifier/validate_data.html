@@ -1,121 +1,92 @@
+<@cTpl>
 <#function getAttributeValue identity attributeName>
 	<#if identity?? && identity.attributes?? && identity.attributes?has_content >
 		<#list identity.attributes as attribute>
 			<#if attribute?? && attribute.key?? && attribute.key == attributeName >
-				<#return attribute.value>
+				<#return attribute.value!''>
 			</#if>
 		</#list>
 	</#if>
+	<#return ''>
 </#function>
-<#assign gender = getAttributeValue(identity, "gender") />
-<#assign first_name = getAttributeValue(identity, "first_name") />
-<#assign family_name = getAttributeValue(identity, "family_name") />
-<#assign birthdate = getAttributeValue(identity, "birthdate") />
-<#assign birthplace = getAttributeValue(identity, "birthplace") />
-<#assign birthcountry = getAttributeValue(identity, "birthcountry") />
-
-<div class="row">
-    <div class="col-md-6 col-md-offset-3">
-        <@rowBox>
-            <h1 class="text-center col-md-12">#i18n{fccertifier.validate_data.pageTitle}</h1>
-        </@rowBox>
-        <@rowBox>
-            <p class="text-center">#i18n{fccertifier.validate_data.ask_certify_and_fill}</p>
-        </@rowBox>
-        <form action="jsp/site/Portal.jsp" method="post" >
-            <input type="hidden" name="page" value="fccertifier" >
-            <input type="hidden" name="action" value="certify" >
-            
-
-        <@messages errors=errors />
-        <@rowBox>
-            <@table>
-                <tr>
-                    <th>#i18n{fccertifier.validate_data.field}</th>
-                    <th>#i18n{fccertifier.validate_data.profile}</th>
-                    <th>#i18n{fccertifier.validate_data.fc_datas}</th>
-                </tr>
-                <tr>
-                    <td>#i18n{fccertifier.validate_data.gender}</td>
-                    <td>
-                        <#if gender??>
-                            <#switch gender >
-                                <#case "2">#i18n{fccertifier.validate_data.gender.male}
-                                <#break>
-                                <#case "1">#i18n{fccertifier.validate_data.gender.female}
-                                <#break>
-                                <#default>#i18n{fccertifier.validate_data.emptyProfile}
-                            </#switch>
-                        </#if>
-                    </td>
-                    <td>
-                        <#if fc_infos.idsGender??>
-                            <#switch fc_infos.idsGender >
-                                <#case "2">#i18n{fccertifier.validate_data.gender.male}
-                                <#break>
-                                <#case "1">#i18n{fccertifier.validate_data.gender.female}
-                                <#break>
-                                <#default>#i18n{fccertifier.validate_data.emptyFC}
-                            </#switch>
-                        </#if>
-                    </td>
-                </tr>
-                <tr>
-                    <td>#i18n{fccertifier.validate_data.firstName}</td>
-                    <td>
-                        ${first_name!''}
-                    </td>
-                    <td>
-                        ${fc_infos.givenName!''}
-                    </td>
-                </tr>
-                <tr>
-                    <td>#i18n{fccertifier.validate_data.lastName}</td>
-                    <td>
-                        ${family_name!''}
-                    </td>
-                    <td>
-                        ${fc_infos.familyName!''}
-                    </td>
-                </tr>
-                <tr>
-                    <td>#i18n{fccertifier.validate_data.birthDate}</td>
-                    <td>
-                        ${birthdate!''}
-                    </td>
-                    <td>
-                        ${fc_infos.idsBirthDate!''}
-                    </td>
-                </tr>
-                <tr>
-                    <td>#i18n{fccertifier.validate_data.birthPlace}</td>
-                    <td>
-                        ${birthplace!''}
-                    </td>
-                    <td>
-                        ${fc_infos.idsBirthPlace!''}
-                    </td>
-                </tr>
-                <tr>
-                    <td>#i18n{fccertifier.validate_data.birthCountry}</td>
-                    <td>
-                        ${birthcountry!''}
-                    </td>
-                    <td>
-                        ${fc_infos.birthcountry!'#i18n{fccertifier.validate_data.France}'}
-                    </td>
-                </tr>
-             </@table>
-          </@rowBox>
-	  <div style="display:flex; justify-content:center;">
-            <button class="btn btn-primary" type="submit">
-                #i18n{fccertifier.validate_data.confirm}
-            </button>
-            <a class="btn btn-default" href="jsp/site/Portal.jsp?page=mydashboardIdentity&view=viewIdentity" role="button">
-                #i18n{fccertifier.validate_data.cancel}
-            </a>
-	  </div>
-
-        </form>
-    </div>
-</div>
+<#assign gender = getAttributeValue(identity!{}, "gender") />
+<#assign first_name = getAttributeValue(identity!{}, "first_name") />
+<#assign family_name = getAttributeValue(identity!{}, "family_name") />
+<#assign birthdate = getAttributeValue(identity!{}, "birthdate") />
+<#assign birthplace = getAttributeValue(identity!{}, "birthplace") />
+<#assign birthcountry = getAttributeValue(identity!{}, "birthcountry") />
+<@cContainer>
+	<@cRow>
+		<@cCol cols='md-6' class='offset-md-3'>
+			<@cTitle level=2 class='text-center'>#i18n{fccertifier.validate_data.pageTitle}</@cTitle>
+			<@cText class='text-center'>#i18n{fccertifier.validate_data.ask_certify_and_fill}</@cText>
+			<@cForm action='jsp/site/Portal.jsp'>
+				<@cInput type='hidden' name='page' value='fccertifier' />
+				<@cInput type='hidden' name='action' value='certify' />
+				<#list (errors![]) as error><@cAlert type='danger' title=error.message! /></#list>
+				<@cTable id='fccertifier-validate-data' caption='#i18n{fccertifier.validate_data.pageTitle}'>
+					<@cThead>
+						<@cTr>
+							<@cTh>#i18n{fccertifier.validate_data.field}</@cTh>
+							<@cTh>#i18n{fccertifier.validate_data.profile}</@cTh>
+							<@cTh>#i18n{fccertifier.validate_data.fc_datas}</@cTh>
+						</@cTr>
+					</@cThead>
+					<@cTbody>
+						<@cTr>
+							<@cTd>#i18n{fccertifier.validate_data.gender}</@cTd>
+							<@cTd>
+								<#if gender??>
+									<#switch gender>
+										<#case "2">#i18n{fccertifier.validate_data.gender.male}<#break>
+										<#case "1">#i18n{fccertifier.validate_data.gender.female}<#break>
+										<#default>#i18n{fccertifier.validate_data.emptyProfile}
+									</#switch>
+								</#if>
+							</@cTd>
+							<@cTd>
+								<#if fc_infos.idsGender??>
+									<#switch fc_infos.idsGender>
+										<#case "2">#i18n{fccertifier.validate_data.gender.male}<#break>
+										<#case "1">#i18n{fccertifier.validate_data.gender.female}<#break>
+										<#default>#i18n{fccertifier.validate_data.emptyFC}
+									</#switch>
+								</#if>
+							</@cTd>
+						</@cTr>
+						<@cTr>
+							<@cTd>#i18n{fccertifier.validate_data.firstName}</@cTd>
+							<@cTd>${first_name!''}</@cTd>
+							<@cTd>${fc_infos.givenName!''}</@cTd>
+						</@cTr>
+						<@cTr>
+							<@cTd>#i18n{fccertifier.validate_data.lastName}</@cTd>
+							<@cTd>${family_name!''}</@cTd>
+							<@cTd>${fc_infos.familyName!''}</@cTd>
+						</@cTr>
+						<@cTr>
+							<@cTd>#i18n{fccertifier.validate_data.birthDate}</@cTd>
+							<@cTd>${birthdate!''}</@cTd>
+							<@cTd>${fc_infos.idsBirthDate!''}</@cTd>
+						</@cTr>
+						<@cTr>
+							<@cTd>#i18n{fccertifier.validate_data.birthPlace}</@cTd>
+							<@cTd>${birthplace!''}</@cTd>
+							<@cTd>${fc_infos.idsBirthPlace!''}</@cTd>
+						</@cTr>
+						<@cTr>
+							<@cTd>#i18n{fccertifier.validate_data.birthCountry}</@cTd>
+							<@cTd>${birthcountry!''}</@cTd>
+							<@cTd><#if fc_infos.idsBirthCountry?has_content>${fc_infos.idsBirthCountry}<#else>#i18n{fccertifier.validate_data.France}</#if></@cTd>
+						</@cTr>
+					</@cTbody>
+				</@cTable>
+				<@cBlock class='d-flex justify-content-center gap-2'>
+					<@cBtn label='#i18n{fccertifier.validate_data.confirm}' />
+					<@cBtn href='jsp/site/Portal.jsp?page=mydashboardIdentity&view=viewIdentity' label='#i18n{fccertifier.validate_data.cancel}' class='secondary' />
+				</@cBlock>
+			</@cForm>
+		</@cCol>
+	</@cRow>
+</@cContainer>
+</@cTpl>

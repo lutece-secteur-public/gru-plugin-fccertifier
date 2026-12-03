@@ -1,2 +1,10 @@
 /nb-configuration.xml
 /target/
+target/
+logs/
+java.io.tmpdir/
+.migration/
+*.log
+e2e/
+.claude
+.idea

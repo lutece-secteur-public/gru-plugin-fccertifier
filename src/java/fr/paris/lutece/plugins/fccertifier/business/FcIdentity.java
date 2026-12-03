@@ -147,12 +147,12 @@ public class FcIdentity extends UserInfo
      */
     public String getIdsGender( )
     {
-        if ( getGender( ).equals( "male" ) )
+        if ( "male".equals( getGender( ) ) )
         {
             return "2";
         }
         else
-            if ( getGender( ).equals( "female" ) )
+            if ( "female".equals( getGender( ) ) )
             {
                 return "1";
             }

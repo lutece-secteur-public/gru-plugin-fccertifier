@@ -1,16 +1,16 @@
-<div class="row">
-    <div class="col-md-6 col-md-offset-3">
-        <h3>#i18n{fccertifier.recertify_delete_certification.pageTitle}</h3>
-        <form action="jsp/site/Portal.jsp" method="post" >
-            <input type="hidden" name="page" value="fccertifier" />
-            <input type="hidden" name="view" value="home" />
-            <p>#i18n{fccertifier.recertify.description}</p>
-            <button class="btn btn-primary" type="submit">
-                #i18n{fccertifier.recertify.ok}
-            </button>
-        </form>
-        <a class="btn btn-default" href="${jsp_mydashboard}" role="button">
-            #i18n{fccertifier.recertify_delete_certification.cancel}
-        </a>
-    </div>
-</div>
+<@cTpl>
+<@cContainer>
+	<@cRow>
+		<@cCol cols='md-6' class='offset-md-3'>
+			<@cTitle level=3>#i18n{fccertifier.recertify_delete_certification.pageTitle}</@cTitle>
+			<@cForm action='jsp/site/Portal.jsp'>
+				<@cInput type='hidden' name='page' value='fccertifier' />
+				<@cInput type='hidden' name='view' value='home' />
+				<@cText>#i18n{fccertifier.recertify.description}</@cText>
+				<@cBtn label='#i18n{fccertifier.recertify.ok}' />
+			</@cForm>
+			<@cBtn href=jsp_mydashboard label='#i18n{fccertifier.recertify_delete_certification.cancel}' class='secondary' />
+		</@cCol>
+	</@cRow>
+</@cContainer>
+</@cTpl>

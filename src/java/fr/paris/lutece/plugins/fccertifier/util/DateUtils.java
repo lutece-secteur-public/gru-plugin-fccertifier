@@ -70,7 +70,7 @@ public final class DateUtils
         }
         catch( ParseException ex )
         {
-            AppLogService.error( "Error converting date : " + ex, ex );
+            AppLogService.error( "Error converting date : {}", ex.getMessage( ), ex );
         }
         return strConvertedDate;
     }
