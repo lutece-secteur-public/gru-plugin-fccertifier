@@ -42,7 +42,8 @@ import org.apache.commons.lang3.StringUtils;
 import fr.paris.lutece.plugins.geocode.v1.web.rs.dto.City;
 import fr.paris.lutece.plugins.geocode.v1.web.rs.dto.Country;
 import fr.paris.lutece.plugins.geocode.v1.web.service.GeoCodeService;
-import fr.paris.lutece.portal.service.spring.SpringContextService;
+import fr.paris.lutece.portal.service.util.AppPropertiesService;
+import fr.paris.lutece.portal.service.util.CdiHelper;
 import fr.paris.lutece.portal.service.util.AppLogService;
 import fr.paris.lutece.util.date.DateUtil;
 
@@ -52,7 +53,8 @@ import fr.paris.lutece.util.date.DateUtil;
  */
 public final class InseeUtils
 {
-     private static GeoCodeService _geoCodeService = SpringContextService.getBean( "geocodes.geoCodesService" );
+    private static final String PROPERTY_GEOCODES_SERVICE = "fccertifier.geocodes.service";
+    private static final String DEFAULT_GEOCODES_SERVICE = "geocodes.geoCodesService";
      
     /**
      * Private constructor
@@ -76,7 +78,7 @@ public final class InseeUtils
 
         try
         {
-            City city = _geoCodeService.getCityByCodeAndDate( strCode, birthdate );
+            City city = getGeoCodeService( ).getCityByCodeAndDate( strCode, birthdate );
             if ( city != null )
             {
                 return city.getValue( );
@@ -104,7 +106,7 @@ public final class InseeUtils
 
         try
         {
-            Country country = _geoCodeService.getCountryByCodeAndDate( strCode, birthdate );
+            Country country = getGeoCodeService( ).getCountryByCodeAndDate( strCode, birthdate );
             if ( country != null )
             {
                 return country.getValue( );
@@ -115,5 +117,15 @@ public final class InseeUtils
         }
 
         return StringUtils.EMPTY;
+    }
+
+    /**
+     * Returns the geocodes service, the bean named by fccertifier.geocodes.service (produced by plugin-geocodesclient)
+     *
+     * @return the geocodes service
+     */
+    private static GeoCodeService getGeoCodeService( )
+    {
+        return CdiHelper.getReference( GeoCodeService.class, AppPropertiesService.getProperty( PROPERTY_GEOCODES_SERVICE, DEFAULT_GEOCODES_SERVICE ) );
     }
 }

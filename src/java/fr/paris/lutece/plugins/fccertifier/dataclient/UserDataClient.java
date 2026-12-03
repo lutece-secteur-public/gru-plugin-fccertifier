@@ -35,8 +35,8 @@ package fr.paris.lutece.plugins.fccertifier.dataclient;
 
 import java.io.IOException;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import fr.paris.lutece.plugins.fccertifier.web.FranceConnectCertifierApp;
 import fr.paris.lutece.plugins.oauth2.business.Token;
@@ -72,7 +72,7 @@ public class UserDataClient extends AbstractJWTDataClient
         }
         catch( IOException ex )
         {
-            AppLogService.error( "Error DataClient User : " + ex.getMessage( ), ex );
+            AppLogService.error( "Error DataClient User : {}", ex.getMessage( ), ex );
         }
     }
 

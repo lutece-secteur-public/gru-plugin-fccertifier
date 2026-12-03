@@ -3,14 +3,14 @@
     <parent>
         <artifactId>lutece-global-pom</artifactId>
         <groupId>fr.paris.lutece.tools</groupId>
-        <version>7.0.2</version>
+        <version>8.0.3</version>
     </parent>
 
     <modelVersion>4.0.0</modelVersion>
     <groupId>fr.paris.lutece.plugins</groupId>
     <artifactId>plugin-fccertifier</artifactId>
     <packaging>lutece-plugin</packaging>
-    <version>1.0.13-SNAPSHOT</version>
+    <version>2.0.0-SNAPSHOT</version>
     <name>Lutece fccertifier plugin</name>
 
     <repositories>
@@ -42,45 +42,49 @@
         <dependency>
             <groupId>fr.paris.lutece</groupId>
             <artifactId>lutece-core</artifactId>
-            <version>[5.1.0-SNAPSHOT,7.9.9)</version>
+            <version>[8.0.0,)</version>
             <type>lutece-core</type>
         </dependency>
         <dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
             <artifactId>module-oauth2-franceconnect</artifactId>
-            <version>[1.0.1-SNAPSHOT,1.9.9)</version>
+            <version>[2.0.0-SNAPSHOT,)</version>
             <type>lutece-plugin</type>
         </dependency>
         <dependency>
             <artifactId>library-identitystore</artifactId>
             <groupId>fr.paris.lutece.plugins</groupId>
-            <version>[3.0.0,3.9.9)</version>
+            <version>[4.0.0-SNAPSHOT,)</version>
             <type>jar</type>
         </dependency>
 		 <dependency>
 			<groupId>fr.paris.lutece.plugins</groupId>
 			<artifactId>library-identityquality</artifactId>
-			<version>[1.0.1-SNAPSHOT,1.9.9)</version>
+			<version>[2.0.0-SNAPSHOT,)</version>
 			<type>jar</type>
 		</dependency>
         <dependency>
             <artifactId>plugin-verifybackurl</artifactId>
             <groupId>fr.paris.lutece.plugins</groupId>
-            <version>[1.0.1-SNAPSHOT,1.9.9)</version>
+            <version>[2.0.0,)</version>
             <type>lutece-plugin</type>
         </dependency>
 		<dependency>
             <groupId>fr.paris.lutece.plugins</groupId>
 			<artifactId>library-geocodes</artifactId>
-            <version>[1.0.1-SNAPSHOT,1.9.9)</version>
+            <version>[2.0.0-SNAPSHOT,)</version>
             <type>jar</type>
+        </dependency>
+        <dependency>
+            <groupId>fr.paris.lutece.plugins</groupId>
+            <artifactId>library-lutece-unit-testing</artifactId>
+            <type>jar</type>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
     <properties>
         <componentName>fccertifier</componentName>
-        <jiraProjectName>FCCERTIFY</jiraProjectName>
-        <jiraComponentId>13675</jiraComponentId>
     </properties>
     
     <scm>
